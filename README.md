@@ -19,29 +19,13 @@ MaaPahDeed is a team project by Supphanat Thanaphon, Wiramorn Ounruan, and Promp
 - External API integration for song/chord lookup, guitar chord shapes, and music metadata
 - Chord readout that shows the latest successfully hit chord, including normalized chord names such as `Dm`, `Bb`, and `Bmaj7`
 
-## Final Project Requirement Mapping
+## My contributions (Wiramorn Ounruan)
 
-### Basic Requirements
+- Developed registration, login and session endpoints with Node.js, Express.js, MongoDB, bcryptjs and JWT.
+- Built microphone chord detection with the Web Audio API and Pitchy, so chords are recognized in the browser.
+- Created the fretboard guide with 9 built-in chord shapes.
 
-| Requirement | How MaaPahDeed Meets It |
-| --- | --- |
-| User Login | Users can register an account, log in, stay signed in across refreshes, and log out. Passwords are hashed in the backend. |
-| API Integration | The backend calls external music/chord APIs, including E-Chords/MusicBrainz-style song metadata lookup, All Guitar Chords guitar-shape lookup, and chord analysis endpoints. API responses are used directly in Battle, the fretboard guide, and Song Chord Quest. |
-| Deployed & Live | The frontend is deployed on Firebase Hosting and opens from a public HTTPS URL. The production frontend calls the Render backend API for login, saved songs, dashboard data, chord lookup, and health checks. |
-
-### Challenging Requirements
-
-Primary optional tier to claim:
-
-- Tier S - Computer Vision: Chord Cam uses the user's camera and MediaPipe hand/face tracking to understand body/hand movement as interactive guitar input.
-
-Additional implemented features:
-
-- Tier B - Saved / Favorites: users can save songs to their own library, edit notes, reload saved songs, and delete them.
-- Tier B - Dashboard & Data Visualization: Song Library Dashboard shows recent songs, saved songs, and top searched songs from real backend data.
-- Tier C - Dark Mode / Theme Toggle: users can switch between dark mode and light mode, and the browser remembers the selected theme.
-
-The challenging requirement score is capped at 20 points, so one Tier S feature is enough to reach the maximum for that section.
+Other features, including the camera-based Chord Cam, are my teammates' work.
 
 ## Tech Stack
 
@@ -55,7 +39,7 @@ The challenging requirement score is capped at 20 points, so one Tier S feature 
 ## Project Structure
 
 ```text
-CEE-MaaPahDeed-main/
+MaaPahDeed/
   backend/
     models/
       SongSearch.js
@@ -224,29 +208,6 @@ Current public links:
 
 Deployment status: Firebase Hosting has been updated from the current `main` codebase.
 
-## Demo Checklist
-
-Use this checklist for the final video:
-
-- Open the public live URL from a fresh browser tab
-- Register a new user
-- Log out
-- Log back in
-- Search for a real song in Song Chord Quest
-- Show the external API result being used as Battle chord targets
-- Play Battle mode and show the fretboard chord guide
-- Point out the fretboard finger dots, open-string marks, and red muted-string circles/X marks
-- Show that uncommon chords can load guitar positions from All Guitar Chords, while common local shapes still load instantly
-- Show chord names such as `Dm`, `Bb`, and `Bmaj7` displaying with the correct letter case
-- Hit a target chord and show the latest hit chord in the Chord readout
-- Open Chord Cam and show camera-based interaction
-- Save a song
-- Refresh the page and show the saved song still exists
-- Edit a saved song note
-- Delete a saved song
-- Show Song Library Dashboard / top searched songs
-- Switch between Light and Dark mode
-
 ## Team Members
 
 1. Supphanat Thanaphon
@@ -258,4 +219,3 @@ Use this checklist for the final video:
 - GitHub: https://github.com/wiramornounruan/MaaPahDeed
 - Live URL: https://project-5101d58b-03f9-4d7e-a71.web.app/
 - Backend URL: https://maapahdeed.onrender.com/api
-- Video URL: TODO
