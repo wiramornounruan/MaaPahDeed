@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MaaPahDeed — Ensemble RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=IM+Fell+English:ital@0;1&family=Mali:wght@500;600;700&family=Noto+Serif+Thai:wght@500;600;700;800&family=Special+Elite&family=Cutive+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<!-- Load Meyda for Audio Features -->
+<script src="https://unpkg.com/meyda/dist/web/meyda.min.js"></script>
+<!-- Load ONNX Runtime Web -->
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+</head>
+<body>
+
+<!-- ════ AUTH OVERLAY ════ -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <div class="lc lc-tl"></div><div class="lc lc-tr"></div>
+    <div class="lc lc-bl"></div><div class="lc lc-br"></div>
+    <div class="auth-title">MaaPahDeed</div>
+    <div class="auth-subtitle">ENSEMBLE RPG · STUDIO MASTER</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="App.showAuthTab('login')">Sign In</button>
+      <button class="auth-tab" id="tab-register" onclick="App.showAuthTab('register')">Register</button>
+    </div>
+    <form id="auth-form" onsubmit="App.handleAuth(event)">
+      <input type="text" id="auth-username" class="auth-input" placeholder="Username" autocomplete="username" required>
+      <input type="password" id="auth-password" class="auth-input" placeholder="Password" autocomplete="current-password" required>
+      <div id="auth-error" class="auth-error hidden"></div>
+      <button type="submit" class="auth-btn" id="auth-submit">◆ ENTER THE STUDIO ◆</button>
+    </form>
+    <div class="auth-note" id="auth-note">Don't have an account? Switch to Register above.</div>
+  </div>
+</div>
+<!-- ════ NAV (Updated: No Rhythm) ════ -->
+<nav id="nav-bar" class="hidden">
+  <span class="nav-logo">◆ MaaPahDeed</span>
+  <button class="nav-btn active" data-menu="battle"    onclick="App.switchMenu('battle')">⚔ Battle</button>
+  <button class="nav-btn"        data-menu="camera"    onclick="App.switchMenu('camera')">📷 Chord Cam</button>
+  <span class="nav-spacer"></span>
+  <button class="theme-toggle" id="theme-toggle" onclick="App.toggleTheme()" title="Switch color theme">Light</button>
+  <span class="nav-user" id="nav-user"></span>
+  <button class="nav-logout" onclick="App.logout()">LOG OUT</button>
+</nav>
+<!-- ════ APP ════ -->
+<div id="app" class="hidden">
+
+  <!-- ─── BATTLE (Ear Training RPG) ─── -->
+  <section id="menu-battle" class="menu-section active">
+    <div class="battle-grid">
+      <aside class="panel">
+        <div class="p-inner">
+          <div class="level-ring" id="battle-level">1</div>
+          <div class="slbl">Artist</div>
+          <div class="sval" id="battle-username">—</div>
+          <div class="slbl">Score</div>
+          <div class="sval"><span class="acg" id="battle-score">0</span> pts</div>
+          <div class="slbl">Streak</div>
+          <div class="sval"><span class="acg" id="battle-streak">0</span>× combo</div>
+          <div class="slbl">XP</div>
+          <div class="bar-o"><div class="bar-f bar-gold" id="battle-xp-bar" style="width:0%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:.6rem;color:var(--tmid)"><span id="xp-cur">0</span><span id="xp-max">100</span></div>
+          <div class="hr"></div>
+          <div class="slbl">Monsters Defeated</div>
+          <div class="sval"><span class="acg" id="battle-monsters">0</span></div>
+          <div class="hr"></div>
+          <div class="slbl">Hit History</div>
+          <div class="pip-row" id="pip-row"></div>
+          <div class="hr"></div>
+          <div class="slbl">Rune Seals</div>
+          <div class="rune-row" id="rune-row"></div>
+        </div>
+      </aside>
+
+      <section class="panel">
+        <div class="p-inner battle-center">
+          <div id="battle-start-screen">
+            <div class="battle-quote">"Play the note that slays the beast. Clean guitar pitch is thy only weapon…"</div>
+            <div id="battle-mic-err" class="auth-error hidden">Microphone access denied. Please allow and refresh.</div>
+            <button class="big-btn" onclick="Battle.startGameUI()">◆ BEGIN THE QUEST ◆</button>
+          </div>
+          <div id="battle-game" class="hidden">
+            <div class="monster-row">
+              <div class="monster-icon" id="m-icon">👁</div>
+              <div class="monster-info">
+                <div class="monster-name" id="m-name">Dissonant Wraith</div>
+                <div class="monster-lore" id="m-lore">"A creature woven from unresolved tension…"</div>
+                <div class="slbl mt-sm">Enemy Resolve</div>
+                <div class="bar-o bar-red-o"><div class="bar-f bar-red" id="m-hp" style="width:100%"></div></div>
+              </div>
+            </div>
+            <div class="target-note-section battle-readout">
+              <div class="slbl">Target Guitar Chord</div>
+              <div class="target-display" id="tgt-note">A</div>
+              <div class="target-hz" id="tgt-hz">440 Hz - Octave 4</div>
+            </div>
+            <div class="guitar-guide" id="guitar-guide"></div>
+            <div class="viz-wrap" id="battle-viz"></div>
+            <div class="battle-meter-row">
+              <div class="battle-readout compact">
+                <div class="det-display" id="det-note">–</div>
+                <div class="slbl tc" id="det-label">Chord</div>
+              </div>
+              <div class="battle-readout compact tuning-card">
+                <div class="slbl tc">Tuning</div>
+                <div class="cents-bar-o"><div class="cents-center"></div><div class="cents-needle" id="cents-needle" style="left:50%"></div></div>
+                <div class="slbl tc" id="cents-val">-- ¢</div>
+              </div>
+            </div>
+            <div class="battle-feedback" id="battle-fb">Play your guitar into the microphone…</div>
+            <div class="battle-action-row">
+              <button class="btn btn-gold" onclick="Battle.playTargetNote()">▶ Hear Note</button>
+              <button class="btn btn-gold" onclick="Battle.nextNote()">↻ New Note</button>
+              <button class="btn btn-gold" onclick="Battle.analyzeChord()">Analyze Chord</button>
+              <button class="btn btn-red"  onclick="Battle.flee()">✕ Flee</button>
+            </div>
+            <div id="chord-analysis" class="chord-analysis hidden"></div>
+            <div class="battle-log-wrap">
+              <div class="slbl">◆ Combat Chronicle</div>
+              <div id="battle-log" class="battle-log"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="p-inner">
+          <div class="section-hd">Current Foe</div>
+          <div class="slbl">Monster</div>
+          <div class="sval" style="color:var(--nk)" id="sb-monster">Dissonant Wraith</div>
+          <div class="slbl">Weakness</div>
+          <div class="sval" id="sb-weakness">Pure Octave</div>
+          <div class="slbl">HP Left</div>
+          <div class="sval"><span class="acg" id="sb-hp">5</span></div>
+          <div class="hr"></div>
+          <div class="section-hd">Quests</div>
+          <div class="quest-item"><div class="quest-title">The Forbidden Interval</div><div class="quest-desc">Identify the tritone hidden within the chord of shadows.</div></div>
+          <div class="quest-item"><div class="quest-title">Perfect Fifth</div><div class="quest-desc">Match 10 notes in a row to unlock the Bard's Rune.</div></div>
+          <div class="hr"></div>
+          <div class="song-quest">
+            <div class="section-hd">Song Chord Quest</div>
+            <input type="text" id="song-artist" class="auth-input" placeholder="Artist">
+            <input type="text" id="song-title" class="auth-input" placeholder="Song name">
+            <button class="btn btn-gold btn-sm" onclick="App.searchMusic()">Load Chords</button>
+            <div class="song-credit">Powered by E-Chords</div>
+            <div id="mb-results" class="mb-results"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="panel song-dashboard-panel">
+      <div class="p-inner">
+        <div class="song-dashboard-head">
+          <div>
+            <div class="section-hd">Song Library Dashboard</div>
+            <div class="song-dashboard-copy">Recent plays, saved favorites, and the top searched songs from real API data.</div>
+          </div>
+          <button class="btn btn-gold btn-sm hidden" id="song-save-btn" onclick="App.saveCurrentSong()">Save Current Song</button>
+        </div>
+        <div class="song-dashboard-grid">
+          <div>
+            <div class="section-hd">Recent Songs</div>
+            <div id="song-recent-list" class="song-mini-list"></div>
+          </div>
+          <div>
+            <div class="section-hd">Saved Songs</div>
+            <div id="song-saved-list" class="song-mini-list song-saved-menu"></div>
+          </div>
+          <div>
+            <div class="section-hd">Top Searches</div>
+            <div id="song-chart" class="song-chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+
+  <!-- ─── RHYTHM (Chords + Strums) ─── -->
+  <section id="menu-rhythm" class="menu-section">
+    <div class="inst-layout">
+      <div>
+        <div class="section-hd">🎵 Rhythm Guitar — Chords & Progressions</div>
+        <div class="chord-grid chord-grid-lg" id="rhythm-chords"></div>
+        <div class="section-hd" style="margin-top:1rem">Strum Patterns</div>
+        <div id="strum-list"></div>
+        <div class="section-hd" style="margin-top:1rem">Chord Progressions</div>
+        <div id="prog-list"></div>
+      </div>
+      <aside>
+        <div class="panel"><div class="p-inner">
+          <div class="section-hd">Mic Monitor</div>
+          <div class="viz-wrap" id="rhythm-viz"></div>
+          <div class="det-display tc" id="rhythm-det">–</div>
+          <div class="hr"></div>
+          <div class="section-hd">Bass Lines</div>
+          <div id="bass-list"></div>
+        </div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ─── CAMERA (Air Guitar Studio Master v8) ─── -->
+  <section id="menu-camera" class="menu-section">
+    <section class="cc-hero panel">
+      <div class="p-inner cc-hero-inner">
+        <div>
+          <div class="section-hd">Camera Guitar — Gesture Studio</div>
+          <h1 class="cc-title">Air Guitar Studio Master</h1>
+          <p class="cc-copy">Left side selects chords · Right side strums · Open fingers to play · Close fingers on the return stroke for silence</p>
+          <div class="cc-action-tips" aria-label="Feature tips">
+            <span class="cc-tip-label">Hover for tips:</span>
+            <span class="cc-tip-word" tabindex="0" data-tip="Normal mode: open your mouth to play only the drum sound. No special visual effects.">Normal</span>
+            <span class="cc-tip-word" tabindex="0" data-tip="Maphadeed mode: unlock the special mouth, blink, and smile effects.">Maphadeed</span>
+            <span class="cc-tip-word" tabindex="0" data-tip="Open your mouth: Normal plays drums only. Maphadeed drops dancing dog.png copies with the drum beat.">Mouth</span>
+            <span class="cc-tip-word" tabindex="0" data-tip="Try blinking in Maphadeed mode. Something flashy might dance across the camera.">Blink</span>
+            <span class="cc-tip-word" tabindex="0" data-tip="Try smiling if you wanna know.">Smile</span>
+          </div>
+        </div>
+        <div class="cc-controls">
+          <div class="cc-mode-switch" aria-label="Camera mode">
+            <button class="cc-mode-btn active" type="button" data-cc-mode="normal">Normal</button>
+            <button class="cc-mode-btn" type="button" data-cc-mode="maphadeed">Maphadeed</button>
+          </div>
+          <button class="btn btn-gold" id="cc-start-btn">◆ Open Camera / Start Playing ◆</button>
+          <button class="btn btn-red" id="cc-mute-btn">Sound: On</button>
+          <button class="btn" id="cc-panic-btn" title="Cut all sound immediately">Cut Sound</button>
+          <button class="btn" id="cc-demo-btn" title="Test the sound without using the camera">Sound Test</button>
+          <select id="cc-tone-select" class="cc-select">
+            <option value="acoustic" selected>Steel Acoustic Long</option>
+            <option value="electric">Clean Electric Long</option>
+            <option value="drive">Garage Drive Long</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="cc-grid">
+      <div class="panel cc-camera-panel">
+        <div class="p-inner cc-camera-inner">
+          <div class="cc-camera-stage">
+            <video id="cc-video" playsinline muted class="hidden"></video>
+            <canvas id="cc-overlay"></canvas>
+            <div class="cc-zone-tag cc-zone-chord">Left Zone · Chord · Gold / Pink</div>
+            <div class="cc-zone-tag cc-zone-strum">Right Zone · Strum · Blue</div>
+            <div class="cc-screen-divider"></div>
+            <div class="cc-strum-band"></div>
+            <div class="cc-guitar-neck">
+              <div class="cc-string"></div><div class="cc-string"></div><div class="cc-string"></div>
+              <div class="cc-string"></div><div class="cc-string"></div><div class="cc-string"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel cc-status-panel">
+        <div class="p-inner">
+          <div class="section-hd">Now Playing</div>
+          <div class="cc-current-chord" id="cc-chord-name">C</div>
+          <div class="cc-chord-hint" id="cc-chord-hint">Point one finger = C</div>
+
+          <div class="hr"></div>
+
+          <div class="cc-stat-label">Strum</div>
+          <div class="cc-stat-val cc-neon" id="cc-strum-dir">READY</div>
+          <div class="cc-pill-row">
+            <span class="cc-pill" id="cc-down-pill">DOWN</span>
+            <span class="cc-pill" id="cc-up-pill">UP</span>
+            <span class="cc-pill" id="cc-gate-pill">FINGER GATE</span>
+            <span class="cc-pill" id="cc-mouth-pill">MOUTH DRUM</span>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="cc-stat-label">Tracking</div>
+          <div class="cc-stat-val" id="cc-tracking-text">0 hands · 0 faces</div>
+          <div class="cc-pill-row">
+            <span class="cc-pill" id="cc-chord-hand-pill">Chord Hand</span>
+            <span class="cc-pill" id="cc-strum-hand-pill">Strum Hand</span>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="section-hd">Chord Map</div>
+          <div class="cc-chord-map" id="cc-chord-map"></div>
+
+          <div class="hr"></div>
+
+          <div class="cc-tips" id="cc-tips">
+            <strong>Quick play:</strong> Open any finger while strumming · Close your fingers on the return stroke · Open mouth = drum · Press 1-6 to change chords · Drag on the right side to test strumming
+          </div>
+        </div>
+      </aside>
+    </section>
+    <div class="cc-toast" id="cc-toast"></div>
+  </section>
+
+
+  <!-- ─── DASHBOARD ─── -->
+  <section id="menu-dashboard" class="menu-section">
+    <div class="dashboard-grid">
+      <div class="panel dash-card">
+        <div class="p-inner">
+          <div class="section-hd">Your Profile</div>
+          <div class="big-level-ring" id="dash-level">1</div>
+          <div class="slbl tc">Level</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem">
+            <div><div class="slbl">Total Score</div><div class="dash-stat acg" id="dash-score">0</div></div>
+            <div><div class="slbl">XP</div><div class="dash-stat acg" id="dash-xp">0</div></div>
+            <div><div class="slbl">Monsters</div><div class="dash-stat" id="dash-monsters">0</div></div>
+            <div><div class="slbl">Username</div><div class="dash-stat" id="dash-username">—</div></div>
+          </div>
+          <div class="slbl" style="margin-top:.8rem">XP Progress</div>
+          <div class="bar-o"><div class="bar-f bar-gold" id="dash-xp-bar" style="width:0%"></div></div>
+          <button class="btn btn-gold" style="margin-top:.8rem;width:100%" onclick="App.syncProgress()">↑ Sync to Server</button>
+        </div>
+      </div>
+      <div class="panel dash-card">
+        <div class="p-inner">
+          <div class="section-hd">Beat Visualizer</div>
+          <div class="beat-chart" id="beat-chart"></div>
+          <div class="section-hd" style="margin-top:1rem">Recent Activity</div>
+          <div id="activity-log" class="activity-log"></div>
+        </div>
+      </div>
+      <div class="panel dash-card">
+        <div class="p-inner">
+          <div class="section-hd">🏆 Leaderboard</div>
+          <div id="leaderboard-list"></div>
+          <button class="btn btn-gold btn-sm" style="margin-top:.6rem" onclick="App.loadLeaderboard()">↺ Refresh</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /#app -->
+
+<!-- VICTORY OVERLAY -->
+<div id="victory-overlay" class="hidden">
+  <div class="victory-box">
+    <div class="victory-title">✦ Victory! ✦</div>
+    <div class="victory-sub" id="victory-sub">The Wraith dissolves…</div>
+    <button class="big-btn" onclick="Game.nextMonster()">Face Next Foe ◆</button>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous" defer></script>
+<script src="js/audio.js"></script>
+<script src="js/vision.js"></script>
+<script src="js/game.js"></script>
+<script src="js/app.js"></script>
+<script src="js/battle.js"></script>
+</body>
+</html>
